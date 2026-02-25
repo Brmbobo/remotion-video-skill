@@ -1,7 +1,8 @@
 ---
 name: remotion-video
 description: |
-  使用 Remotion 框架以编程方式创建视频。Remotion 让你用 React 组件定义视频内容，支持动画、字幕、音乐可视化等。
+  Remotion 视频制作工作流技能 — AI 配音、音频驱动架构、3B1B 风格教程、过程动画模式。
+  与官方 remotion skill（API 参考）互补：本技能专注生产工作流和实战经验。
   触发词：
   - "用代码做视频"、"编程视频"、"React 视频"
   - "Remotion"、"remotion"
@@ -12,136 +13,12 @@ description: |
   - 3D 视频：(8) 产品展示/模型动画 (9) 卡通角色讲解 (10) 3D 数据可视化 (11) Logo 动画
 ---
 
-# Remotion Video
+# Remotion Video — 工作流与实战技能
 
-用 React 以编程方式创建 MP4 视频的框架。
+> **API 参考**请加载官方 `remotion` skill（`skills/remotion/`），涵盖动画、时序、转场、资源、字幕、字体、3D 等 37 个主题。
+> 本技能专注于：AI 语音集成、音频驱动场景架构、3Blue1Brown 教程风格、过程动画模式、3D 踩坑经验。
 
-## 核心概念
-
-1. **Composition** - 视频的定义（尺寸、帧率、时长）
-2. **useCurrentFrame()** - 获取当前帧号，驱动动画
-3. **interpolate()** - 将帧号映射到任意值（位置、透明度等）
-4. **spring()** - 物理动画效果
-5. **<Sequence>** - 时间轴上排列组件
-
-## 快速开始
-
-### 创建新项目
-
-```bash
-npx create-video@latest
-```
-
-选择模板后：
-
-```bash
-cd <project-name>
-npm run dev  # 启动 Remotion Studio 预览
-```
-
-### 项目结构
-
-```
-my-video/
-├── src/
-│   ├── Root.tsx           # 注册所有 Composition
-│   ├── HelloWorld.tsx     # 视频组件
-│   └── index.ts           # 入口
-├── public/                # 静态资源（音频、图片）
-├── remotion.config.ts     # 配置文件
-└── package.json
-```
-
-## 基础组件示例
-
-### 最小视频组件
-
-```tsx
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
-
-export const MyVideo = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-
-  return (
-    <AbsoluteFill style={{ backgroundColor: "white", justifyContent: "center", alignItems: "center" }}>
-      <h1 style={{ fontSize: 100 }}>Frame {frame}</h1>
-    </AbsoluteFill>
-  );
-};
-```
-
-### 注册 Composition
-
-```tsx
-// Root.tsx
-import { Composition } from "remotion";
-import { MyVideo } from "./MyVideo";
-
-export const RemotionRoot = () => {
-  return (
-    <Composition
-      id="MyVideo"
-      component={MyVideo}
-      durationInFrames={150}  // 5秒 @ 30fps
-      fps={30}
-      width={1920}
-      height={1080}
-    />
-  );
-};
-```
-
-## 动画技巧
-
-### interpolate - 值映射
-
-```tsx
-import { interpolate, useCurrentFrame } from "remotion";
-
-const frame = useCurrentFrame();
-
-// 0-30帧：透明度 0→1
-const opacity = interpolate(frame, [0, 30], [0, 1], {
-  extrapolateRight: "clamp",  // 超出范围时钳制
-});
-
-// 位移动画
-const translateY = interpolate(frame, [0, 30], [50, 0]);
-```
-
-### spring - 物理动画
-
-```tsx
-import { spring, useCurrentFrame, useVideoConfig } from "remotion";
-
-const frame = useCurrentFrame();
-const { fps } = useVideoConfig();
-
-const scale = spring({
-  frame,
-  fps,
-  config: { damping: 10, stiffness: 100 },
-});
-```
-
-### Sequence - 时间编排
-
-```tsx
-import { Sequence } from "remotion";
-
-<>
-  <Sequence from={0} durationInFrames={60}>
-    <Intro />
-  </Sequence>
-  <Sequence from={60} durationInFrames={90}>
-    <MainContent />
-  </Sequence>
-  <Sequence from={150}>
-    <Outro />
-  </Sequence>
-</>
-```
+---
 
 ## AI 语音解说集成
 
@@ -166,17 +43,17 @@ import { Sequence } from "remotion";
 
 ---
 
-## 方案一：MiniMax TTS（推荐）
+### 方案一：MiniMax TTS（推荐）
 
 云端 API 方案，无需本地 GPU，生成速度极快，音色克隆效果优秀。
 
-### 配置
+#### 配置
 
 1. 注册 https://www.minimax.io （国际版）或 https://platform.minimaxi.com （国内版）
 2. 获取 API Key
 3. 在 MiniMax Audio 上传音频克隆音色，获取 voice_id
 
-### API 差异
+#### API 差异
 
 | 版本 | API 域名 | 说明 |
 |------|----------|------|
@@ -185,7 +62,7 @@ import { Sequence } from "remotion";
 
 **⚠️ 常见错误**：`api.minimax.chat` 是**错误的域名**，会返回 "invalid api key"。请确认使用上表中的正确域名。
 
-### 生成脚本
+#### 生成脚本
 
 使用 `scripts/generate_audio_minimax.py` 生成音频，支持：
 - **断点续作**：已存在的音频文件自动跳过
@@ -201,14 +78,14 @@ export MINIMAX_VOICE_ID="your_voice_id"
 python scripts/generate_audio_minimax.py
 ```
 
-### 价格参考（2025年）
+#### 价格参考（2025年）
 
 | 模型 | 价格 |
 |------|------|
 | speech-02-hd | ¥0.1/千字符 |
 | speech-02-turbo | ¥0.05/千字符 |
 
-### ⚠️ MiniMax TTS 踩坑经验
+#### ⚠️ MiniMax TTS 踩坑经验
 
 | 问题 | 原因 | 解决方案 |
 |------|------|----------|
@@ -216,7 +93,7 @@ python scripts/generate_audio_minimax.py
 | config.ts 语法错误 `Syntax error "n"` | Python 脚本在 f-string 中用 `",\\n".join()` 产生了字面量 `\n` 而非真正换行 | 见下方「Python 生成 TypeScript 注意事项」 |
 | 长时间无进度显示 | 后台执行命令看不到输出 | 前台执行脚本，或用 `tail -f` 实时查看日志 |
 
-### Python 生成 TypeScript 注意事项
+#### Python 生成 TypeScript 注意事项
 
 **❌ 错误写法**：在 f-string 中使用 `\n` 会产生字面量字符
 ```python
@@ -236,17 +113,17 @@ content = f'''export const SCENES = [
 
 ---
 
-## 方案二：Edge TTS
+### 方案二：Edge TTS
 
 无需特殊硬件，完全免费，适合不需要克隆音色的场景。
 
-### 安装
+#### 安装
 
 ```bash
 pip install edge-tts
 ```
 
-### 推荐语音
+#### 推荐语音
 
 | 语音 ID | 名称 | 风格 |
 |---------|------|------|
@@ -254,38 +131,12 @@ pip install edge-tts
 | zh-CN-XiaoxiaoNeural | 晓晓 | 温暖自然 |
 | zh-CN-YunxiNeural | 云希 | 阳光少年 |
 
-### 生成脚本
+#### 生成脚本
 
 使用 `scripts/generate_audio_edge.py` 生成音频：
 
 ```bash
 python scripts/generate_audio_edge.py
-```
-
-### Remotion 音频同步
-
-```tsx
-import { Audio, Sequence, staticFile } from "remotion";
-
-// 音频配置（根据生成的时长）
-const audioConfig = [
-  { id: "01-intro", file: "01-intro.mp3", frames: 450 },
-  { id: "02-main", file: "02-main.mp3", frames: 600 },
-];
-
-// 计算起始帧
-const sceneStarts = audioConfig.reduce((acc, _, i) => {
-  if (i === 0) return [0];
-  return [...acc, acc[i - 1] + audioConfig[i - 1].frames];
-}, [] as number[]);
-
-// 场景渲染
-{audioConfig.map((scene, i) => (
-  <Sequence key={scene.id} from={sceneStarts[i]} durationInFrames={scene.frames}>
-    <SceneComponent />
-    <Audio src={staticFile(scene.file)} />
-  </Sequence>
-))}
 ```
 
 ---
@@ -417,313 +268,12 @@ export const RemotionRoot: React.FC = () => {
 3. **延迟出现**：用 delay 参数控制元素依次出现
 4. **相机适配**：不同场景可能需要不同相机位置
 
-```tsx
-// 场景组件示例
-const Scene02Input: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  // 入场动画
-  const gridScale = spring({ frame, fps, config: { damping: 15 } });
-
-  return (
-    <group>
-      <PixelGrid position={[0, 0, 0]} scale={gridScale * 1.5} />
-    </group>
-  );
-};
-```
-
-### 相机控制器模式
-
-```tsx
-import { useThree } from "@react-three/fiber";
-
-// ✅ 推荐写法：直接设置相机位置，避免插值导致的持续抖动
-const CameraController: React.FC<{ sceneIndex: number }> = ({ sceneIndex }) => {
-  const { camera } = useThree();
-
-  const cameraSettings: Record<number, [number, number, number]> = {
-    0: [0, 0, 4],      // 开场：正面
-    1: [0, 0, 3],      // 输入层：靠近
-    2: [-0.5, 0, 3.5], // 卷积：偏左
-    3: [0, 0, 5],      // 总结：拉远全景
-  };
-
-  const target = cameraSettings[sceneIndex] || [0, 0, 4];
-
-  // 直接设置位置，不用插值
-  camera.position.set(target[0], target[1], target[2]);
-  camera.lookAt(0, 0, 0);
-
-  return null;
-};
-```
-
-⚠️ **不要用 `position += (target - position) * factor` 这种写法**，永远无法精确收敛，会导致画面持续抖动。详见「🚨 3D 场景常见陷阱 - 陷阱1」。
-
 ---
-
-## 常用功能
-
-### 添加视频/音频
-
-```tsx
-import { Video, Audio, staticFile } from "remotion";
-
-// 使用 public/ 目录下的文件
-<Video src={staticFile("background.mp4")} />
-<Audio src={staticFile("music.mp3")} volume={0.5} />
-
-// 外部 URL
-<Video src="https://example.com/video.mp4" />
-```
-
-### 添加图片
-
-```tsx
-import { Img, staticFile } from "remotion";
-
-<Img src={staticFile("logo.png")} style={{ width: 200 }} />
-```
-
-### 参数化视频（动态数据）
-
-```tsx
-// 定义 props schema
-const myCompSchema = z.object({
-  title: z.string(),
-  bgColor: z.string(),
-});
-
-export const MyVideo: React.FC<z.infer<typeof myCompSchema>> = ({ title, bgColor }) => {
-  return (
-    <AbsoluteFill style={{ backgroundColor: bgColor }}>
-      <h1>{title}</h1>
-    </AbsoluteFill>
-  );
-};
-
-// 注册时传入默认值
-<Composition
-  id="MyVideo"
-  component={MyVideo}
-  schema={myCompSchema}
-  defaultProps={{ title: "Hello", bgColor: "#ffffff" }}
-  ...
-/>
-```
-
-## 渲染输出
-
-### CLI 渲染
-
-```bash
-# 渲染为 MP4
-npx remotion render MyVideo out/video.mp4
-
-# 指定编码器
-npx remotion render --codec=h264 MyVideo out/video.mp4
-
-# WebM 格式
-npx remotion render --codec=vp8 MyVideo out/video.webm
-
-# GIF
-npx remotion render --codec=gif MyVideo out/video.gif
-
-# 仅音频
-npx remotion render --codec=mp3 MyVideo out/audio.mp3
-
-# 图片序列
-npx remotion render --sequence MyVideo out/frames
-
-# 单帧静态图
-npx remotion still MyVideo --frame=30 out/thumbnail.png
-```
-
-### 常用渲染参数
-
-| 参数 | 说明 |
-|------|------|
-| `--codec` | h264, h265, vp8, vp9, gif, mp3, wav 等 |
-| `--crf` | 质量 (0-51，越小越好，默认18) |
-| `--props` | JSON 格式传入 props |
-| `--scale` | 缩放因子 |
-| `--concurrency` | 并行渲染数 |
-
-## 高级功能
-
-### 字幕 (@remotion/captions)
-
-```bash
-npm i @remotion/captions @remotion/install-whisper-cpp
-npx remotion-install-whisper-cpp  # 安装 Whisper
-```
-
-```ts
-import { transcribe } from "@remotion/install-whisper-cpp";
-
-const { transcription } = await transcribe({
-  inputPath: "audio.mp3",
-  whisperPath: whisperCppPath,
-  model: "medium",
-});
-```
-
-### 播放器嵌入 Web 应用
-
-```bash
-npm i @remotion/player
-```
-
-```tsx
-import { Player } from "@remotion/player";
-import { MyVideo } from "./MyVideo";
-
-<Player
-  component={MyVideo}
-  durationInFrames={150}
-  fps={30}
-  compositionWidth={1920}
-  compositionHeight={1080}
-  style={{ width: "100%" }}
-  controls
-  inputProps={{ title: "Dynamic Title" }}
-/>
-```
-
-### AWS Lambda 渲染
-
-```bash
-npm i @remotion/lambda
-npx remotion lambda policies role   # 设置 IAM
-npx remotion lambda sites create    # 部署站点
-npx remotion lambda render <site-url> MyVideo  # 渲染
-```
 
 ## 3D 视频制作（@remotion/three）
 
-使用 React Three Fiber 在 Remotion 中创建 3D 动画视频。
-
-### 适用场景
-
-| 场景 | 说明 | 示例 |
-|------|------|------|
-| 产品展示 | 3D 模型旋转、拆解动画 | 手机产品宣传片 |
-| 角色动画 | 卡通角色讲解、故事叙述 | 育儿科普视频 |
-| 数据可视化 | 3D 图表、空间数据 | 地理信息、建筑展示 |
-| Logo 动画 | 品牌 3D Logo 入场 | 片头片尾 |
-
-### 安装
-
-```bash
-npm i three @react-three/fiber @remotion/three @types/three
-```
-
-**官方模板**（推荐新手）：
-
-```bash
-npx create-video@latest --template three
-```
-
-### 基础示例
-
-```tsx
-import { ThreeCanvas } from "@remotion/three";
-import { useCurrentFrame, useVideoConfig, interpolate, spring } from "remotion";
-import { useEffect } from "react";
-import { useThree } from "@react-three/fiber";
-
-// 3D 场景组件
-const My3DScene = () => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const camera = useThree((state) => state.camera);
-
-  // 设置相机
-  useEffect(() => {
-    camera.position.set(0, 0, 5);
-    camera.lookAt(0, 0, 0);
-  }, [camera]);
-
-  // 旋转动画
-  const rotation = interpolate(frame, [0, durationInFrames], [0, Math.PI * 2]);
-
-  // 弹性入场
-  const scale = spring({ frame, fps, config: { damping: 10, stiffness: 100 } });
-
-  return (
-    <mesh rotation={[0, rotation, 0]} scale={scale}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="royalblue" />
-    </mesh>
-  );
-};
-
-// 视频组件
-export const My3DVideo = () => {
-  const { width, height } = useVideoConfig();
-
-  return (
-    <ThreeCanvas width={width} height={height}>
-      <ambientLight intensity={0.5} />
-      <pointLight position={[10, 10, 10]} />
-      <My3DScene />
-    </ThreeCanvas>
-  );
-};
-```
-
-### 加载 GLTF 模型
-
-```tsx
-import { useGLTF } from "@react-three/drei";
-import { useCurrentFrame, interpolate } from "remotion";
-
-const Model = () => {
-  const frame = useCurrentFrame();
-  const { scene } = useGLTF("/models/character.glb");
-
-  const rotation = interpolate(frame, [0, 150], [0, Math.PI * 2]);
-
-  return <primitive object={scene} rotation={[0, rotation, 0]} scale={0.5} />;
-};
-```
-
-**安装 drei**（React Three Fiber 工具库）：
-
-```bash
-npm i @react-three/drei
-```
-
-### 视频作为 3D 纹理
-
-```tsx
-import { ThreeCanvas, useVideoTexture } from "@remotion/three";
-import { staticFile, useVideoConfig } from "remotion";
-
-const VideoOnMesh = () => {
-  const { width, height } = useVideoConfig();
-  const videoTexture = useVideoTexture(staticFile("/video.mp4"));
-
-  return (
-    <ThreeCanvas width={width} height={height}>
-      <mesh>
-        <planeGeometry args={[4, 3]} />
-        {videoTexture && <meshBasicMaterial map={videoTexture} />}
-      </mesh>
-    </ThreeCanvas>
-  );
-};
-```
-
-渲染时使用 `useOffthreadVideoTexture()` 确保帧精确：
-
-```tsx
-import { useOffthreadVideoTexture } from "@remotion/three";
-
-const texture = useOffthreadVideoTexture({ src: staticFile("/video.mp4") });
-```
+> **基础 API**（ThreeCanvas, useVideoTexture 等）参见官方 skill `rules/3d.md`。
+> 本节专注实战模式和踩坑经验。
 
 ### 3D 角色组合技巧
 
@@ -771,7 +321,35 @@ const CartoonCharacter = ({ emotion = "happy" }) => {
 };
 ```
 
-### ⚠️ 踩坑经验
+### 相机控制器模式
+
+```tsx
+import { useThree } from "@react-three/fiber";
+
+// 推荐写法：直接设置相机位置，避免插值导致的持续抖动
+const CameraController: React.FC<{ sceneIndex: number }> = ({ sceneIndex }) => {
+  const { camera } = useThree();
+
+  const cameraSettings: Record<number, [number, number, number]> = {
+    0: [0, 0, 4],      // 开场：正面
+    1: [0, 0, 3],      // 输入层：靠近
+    2: [-0.5, 0, 3.5], // 卷积：偏左
+    3: [0, 0, 5],      // 总结：拉远全景
+  };
+
+  const target = cameraSettings[sceneIndex] || [0, 0, 4];
+
+  // 直接设置位置，不用插值
+  camera.position.set(target[0], target[1], target[2]);
+  camera.lookAt(0, 0, 0);
+
+  return null;
+};
+```
+
+⚠️ **不要用 `position += (target - position) * factor` 这种写法**，永远无法精确收敛，会导致画面持续抖动。详见下方「3D 场景常见陷阱 - 陷阱1」。
+
+### ⚠️ 3D 踩坑经验
 
 #### WebGL 上下文溢出
 
@@ -818,18 +396,6 @@ const LazyScene = ({ sceneStart, sceneDuration, children }) => {
 
   return <>{children}</>;
 };
-
-// 使用
-<Sequence from={0} durationInFrames={150}>
-  <LazyScene sceneStart={0} sceneDuration={150}>
-    <Scene1 />
-  </LazyScene>
-</Sequence>
-<Sequence from={150} durationInFrames={150}>
-  <LazyScene sceneStart={150} sceneDuration={150}>
-    <Scene2 />
-  </LazyScene>
-</Sequence>
 ```
 
 #### 服务端渲染配置
@@ -837,7 +403,6 @@ const LazyScene = ({ sceneStart, sceneDuration, children }) => {
 服务端渲染（SSR）必须配置 `gl` 选项：
 
 ```ts
-// renderMedia() / renderFrames() / getCompositions()
 await renderMedia({
   composition,
   serveUrl,
@@ -867,12 +432,6 @@ await renderMedia({
 | **Ready Player Me** | 虚拟人物生成 | https://readyplayer.me |
 | **Spline** | 在线 3D 设计工具 | https://spline.design |
 | **gltfjsx** | GLTF 转 React 组件 | `npx gltfjsx model.glb` |
-
-### 进阶方向
-
-1. **Blender → GLTF**：用 Blender 建模，导出 GLTF 格式，用 `useGLTF` 加载
-2. **Mixamo 动画**：下载 FBX 动画，转换为 GLTF，用 `useAnimations` 播放
-3. **Spline 设计**：在 Spline 设计 3D 场景，用 `@splinetool/r3f-spline` 导入
 
 ---
 
@@ -908,13 +467,6 @@ const COLORS_3B1B = {
   neutral: "#888888",        // 灰色 - 中性/未激活
   accent: "#FF8C00",         // 橙色 - 强调
 };
-
-// 使用示例
-<meshStandardMaterial
-  color={weight > 0 ? COLORS_3B1B.positive : COLORS_3B1B.negative}
-  emissive={isHighlighted ? COLORS_3B1B.highlight : "#000"}
-  emissiveIntensity={isHighlighted ? 0.3 : 0}
-/>
 ```
 
 ### 2D/3D 混合策略
@@ -976,13 +528,6 @@ const StaggeredGroup: React.FC<{
     </>
   );
 };
-
-// 使用
-<StaggeredGroup delayPerItem={10}>
-  <Neuron position={[0, 0, 0]} />
-  <Neuron position={[1, 0, 0]} />
-  <Neuron position={[2, 0, 0]} />
-</StaggeredGroup>
 ```
 
 ### 数值标签组件
@@ -995,7 +540,6 @@ const ValueLabel: React.FC<{
   position: [number, number, number];
   fontSize?: number;
 }> = ({ value, position, fontSize = 0.15 }) => {
-  // 根据值选择颜色
   const color = value > 0.5 ? COLORS_3B1B.positive :
                 value < -0.5 ? COLORS_3B1B.negative :
                 COLORS_3B1B.neutral;
@@ -1007,7 +551,7 @@ const ValueLabel: React.FC<{
       color={color}
       anchorX="center"
       anchorY="middle"
-      font="/fonts/JetBrainsMono-Regular.ttf"  // 等宽字体
+      font="/fonts/JetBrainsMono-Regular.ttf"
     >
       {value.toFixed(2)}
     </Text>
@@ -1029,7 +573,6 @@ const FocusBox: React.FC<{
 
   return (
     <group position={position}>
-      {/* 高亮框 */}
       <mesh scale={[pulse, pulse, 1]}>
         <planeGeometry args={size} />
         <meshBasicMaterial
@@ -1038,12 +581,10 @@ const FocusBox: React.FC<{
           opacity={0.2}
         />
       </mesh>
-      {/* 边框 */}
       <lineSegments>
         <edgesGeometry args={[new THREE.PlaneGeometry(...size)]} />
         <lineBasicMaterial color={COLORS_3B1B.highlight} linewidth={2} />
       </lineSegments>
-      {/* 标签 */}
       {label && (
         <Text position={[0, size[1] / 2 + 0.2, 0]} fontSize={0.12} color={COLORS_3B1B.highlight}>
           {label}
@@ -1078,23 +619,23 @@ const FocusBox: React.FC<{
 **脚本结构模板**：
 
 ```
-1. 🎯 提出问题（10%）
+1. 提出问题（10%）
    - 用观众能共鸣的问题开场
    - "你有没有想过..."
 
-2. 🤔 直觉猜测（15%）
+2. 直觉猜测（15%）
    - 引导观众思考可能的方案
    - "也许我们可以..."
 
-3. 🔍 逐步验证（50%）
+3. 逐步验证（50%）
    - 一步步展示机制
    - 每一步都回答「为什么这样设计」
 
-4. 📐 形式化（15%）
+4. 形式化（15%）
    - 展示数学公式（可选）
    - 将直觉转化为精确描述
 
-5. 🎬 回顾总结（10%）
+5. 回顾总结（10%）
    - 完整流程快速回放
    - 强调核心洞见
 ```
@@ -1139,7 +680,6 @@ const FocusBox: React.FC<{
 #### 1. 计算步骤展示（StepByStep）
 
 ```tsx
-// 逐步显示计算过程
 const StepByStepCalc: React.FC<{
   steps: string[];      // ["1×0.5", "+ 0×0.3", "+ 1×(-0.2)", "= 0.3"]
   startFrame: number;
@@ -1178,7 +718,6 @@ const StepByStepCalc: React.FC<{
 #### 2. 数值飞入动画（ValueFlyIn）
 
 ```tsx
-// 计算结果飞入目标位置
 const ValueFlyIn: React.FC<{
   value: number;
   from: [number, number, number];
@@ -1222,7 +761,6 @@ const ValueFlyIn: React.FC<{
 #### 3. 区域高亮比较（CompareHighlight）
 
 ```tsx
-// 多个值依次比较，胜出者高亮
 const CompareHighlight: React.FC<{
   values: number[];
   positions: [number, number, number][];
@@ -1231,7 +769,6 @@ const CompareHighlight: React.FC<{
 }> = ({ values, positions, startFrame, framesPerCompare = 15 }) => {
   const frame = useCurrentFrame();
 
-  // 计算当前比较进度
   const compareIndex = Math.floor((frame - startFrame) / framesPerCompare);
   const maxIndex = values.indexOf(Math.max(...values));
 
@@ -1265,13 +802,11 @@ const CompareHighlight: React.FC<{
 #### 4. 滑动窗口（SlidingWindow）
 
 ```tsx
-// 卷积核/池化窗口滑动
 const SlidingWindow: React.FC<{
-  gridSize: number;         // 输入网格大小
-  windowSize: number;       // 窗口大小 (3 for 3x3)
-  stride: number;           // 步幅
-  currentStep: number;      // 当前步骤 (0, 1, 2, ...)
-  onPositionChange?: (row: number, col: number) => void;
+  gridSize: number;
+  windowSize: number;
+  stride: number;
+  currentStep: number;
 }> = ({ gridSize, windowSize, stride, currentStep }) => {
   const outputSize = Math.floor((gridSize - windowSize) / stride) + 1;
   const totalSteps = outputSize * outputSize;
@@ -1280,7 +815,6 @@ const SlidingWindow: React.FC<{
   const row = Math.floor(step / outputSize) * stride;
   const col = (step % outputSize) * stride;
 
-  // 窗口位置（相对于网格中心）
   const pixelSize = 0.12;
   const gap = 0.01;
   const offset = (gridSize / 2 - 0.5) * (pixelSize + gap);
@@ -1305,7 +839,7 @@ const SlidingWindow: React.FC<{
 };
 ```
 
-### 脚本撰写指南（过程动画版）
+### 过程动画脚本撰写指南
 
 **关键转变**：脚本需要配合动画节奏，给动画「留白时间」。
 
@@ -1344,23 +878,6 @@ const SlidingWindow: React.FC<{
 | 中等 | 2 秒/步 | 0.3 秒/步 | 辅助概念 |
 | 快速 | 1 秒/步 | 闪过 | 已解释过的重复 |
 
-**示例：卷积场景时间分配**
-
-```
-总时长：~25 秒
-
-0-3s:   引入（"让我们看看卷积是怎么计算的"）
-3-12s:  第 1 次卷积（完整详细展示）
-        - 窗口移动 (1s)
-        - 高亮区域 (1s)
-        - 计算过程 (4s)
-        - 结果飞入 (2s)
-        - 解说旁白 (1s)
-12-18s: 第 2-3 次卷积（中等速度，简化解说）
-18-23s: 剩余位置（快速滑动，仅显示结果）
-23-25s: 展示完整特征图
-```
-
 ### ⚠️ 过程动画踩坑经验
 
 | 问题 | 原因 | 解决方案 |
@@ -1385,25 +902,11 @@ const calcProgress = frame > 30 ? (frame - 30) / 60 : 0;
 const calcProgress = frame > 30 ? Math.min(1, (frame - 30) / 60) : 0;
 ```
 
-#### 特征图显示计算结果
+---
 
-```tsx
-// FeatureMap 组件应支持显示数值
-<FeatureMap
-  position={[2, 0, 0]}
-  size={0.6}
-  count={1}
-  color={COLORS.result}
-  filledCells={filledCount}
-  gridSize={6}
-  values={[2, -1, 0, 3, ...]}  // 每个格子的计算结果
-  showValues                    // 启用数值显示
-/>
-```
+## 🚨 3D 场景常见陷阱
 
-### 🚨 3D 场景常见陷阱
-
-#### 陷阱 1：相机持续抖动
+### 陷阱 1：相机持续抖动
 
 **症状**：画面一直微微放大-缩小抖动
 
@@ -1461,7 +964,7 @@ useEffect(() => {
 }, [frame]);
 ```
 
-#### 陷阱 2：网格图像旋转90度
+### 陷阱 2：网格图像旋转90度
 
 **症状**：本应显示为正常方向的图像（如数字7）被旋转了90度
 
@@ -1475,7 +978,6 @@ for (let row = 0; row < size; row++) {
   for (let col = 0; col < size; col++) {
     const x = (row - size/2) * cellSize;  // 错！row 应该是 y
     const y = (col - size/2) * cellSize;  // 错！col 应该是 x
-    // ...
   }
 }
 ```
@@ -1487,7 +989,6 @@ for (let row = 0; row < size; row++) {
   for (let col = 0; col < size; col++) {
     const x = (col - size/2 + 0.5) * cellSize;           // col → x
     const y = ((size - 1 - row) - size/2 + 0.5) * cellSize; // row → y（翻转）
-    // ...
   }
 }
 ```
@@ -1523,26 +1024,8 @@ for (let row = 0; row < size; row++) {
 npm run audio
 npm run render
 
-# ✅ 或者用 shell 脚本封装
-bash scripts/render.sh
-
 # ❌ 避免：后台执行看不到进度
 npm run render &
-```
-
-**render.sh 示例**：
-```bash
-#!/bin/bash
-cd "$(dirname "$0")/.."
-echo "🎬 开始渲染视频..."
-npx remotion render MyVideo out/video.mp4
-if [ $? -eq 0 ]; then
-    echo "✅ 渲染完成!"
-    ls -lh out/video.mp4
-else
-    echo "❌ 渲染失败"
-    exit 1
-fi
 ```
 
 ### 断点续作设计原则
@@ -1554,30 +1037,9 @@ fi
 3. **进度保存**：失败时保留已完成的部分
 4. **幂等执行**：重复运行产生相同结果
 
-## 调试技巧
+### 调试技巧
 
 1. **Studio 热重载**：`npm run dev` 实时预览
 2. **检查帧**：Studio 中拖动时间轴逐帧检查
 3. **性能**：避免在组件内做重计算，用 `useMemo`
 4. **静态文件**：放在 `public/` 目录，用 `staticFile()` 引用
-
-## 常见问题
-
-**Q: 视频渲染很慢？**
-- 使用 `--concurrency` 增加并行数
-- 降低分辨率测试：`--scale=0.5`
-- 考虑 AWS Lambda 分布式渲染
-
-**Q: 字体不显示？**
-- 使用 `@remotion/google-fonts` 或本地加载
-- 确保字体在渲染前已加载
-
-**Q: 视频素材不播放？**
-- 检查视频编码格式（推荐 H.264）
-- 使用 `<OffthreadVideo>` 替代 `<Video>` 提升性能
-
-## 参考资源
-
-- 官方文档：https://remotion.dev/docs
-- 模板库：https://remotion.dev/templates
-- GitHub：https://github.com/remotion-dev/remotion
